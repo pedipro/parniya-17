@@ -6,7 +6,7 @@
   <title>Parniya · 17</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400&family=Vazirmatn:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Noto+Naskh+Arabic:wght@500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400&family=Vazirmatn:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #05070c;
@@ -18,7 +18,7 @@
       --line-strong: rgba(239, 236, 230, 0.25);
       --accent: #cfd8e8;
       --font-fa: 'IBM Plex Sans Arabic', 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-fa-display: 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+      --font-fa-display: 'Noto Naskh Arabic', 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -1794,9 +1794,36 @@
       font-family: var(--font-fa);
       letter-spacing: 0;
     }
+
+    /* ===== Midnight countdown lock + display font (added 2026-12-18) ===== */
+    .gate-title { font-family: 'Italiana', 'Cormorant Garamond', Georgia, serif !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: .14em !important; }
+    #midnightLock { position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; background: radial-gradient(120% 90% at 50% 0%, #101827 0%, #05070c 62%); color: #efece6; transition: opacity 1.4s ease; }
+    #midnightLock.on { display: flex; }
+    #midnightLock.off { opacity: 0; pointer-events: none; }
+    #midnightLock .ml-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .35em; color: rgba(239,236,230,.45); direction: ltr; }
+    #midnightLock .ml-name { font-family: 'Italiana', Georgia, serif; font-size: clamp(3rem, 12vw, 5.5rem); letter-spacing: .14em; line-height: 1.1; }
+    #midnightLock .ml-fa { font-family: var(--font-fa-display); font-size: clamp(19px, 4.5vw, 26px); font-weight: 600; color: rgba(239,236,230,.88); line-height: 2; }
+    #midnightLock .ml-count { display: flex; gap: clamp(14px, 5vw, 34px); direction: ltr; margin-top: 8px; }
+    #midnightLock .ml-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 64px; }
+    #midnightLock .ml-num { font-family: 'Italiana', Georgia, serif; font-size: clamp(2.6rem, 10vw, 4.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+    #midnightLock .ml-lab { font-size: 12px; color: rgba(239,236,230,.5); }
+    #midnightLock .ml-star { color: #f3d7ab; animation: mlPulse 2.6s ease-in-out infinite; }
+    @keyframes mlPulse { 0%,100% { opacity: .45; transform: scale(1);} 50% { opacity: 1; transform: scale(1.12);} }
   </style>
 </head>
 <body class="locked">
+  <div id="midnightLock" aria-label="شمارش معکوس تا تولد">
+    <div class="ml-meta">28 AZAR · DEC 19 · XVII</div>
+    <svg class="ml-star" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"/></svg>
+    <div class="ml-name">Parniya</div>
+    <p class="ml-fa">یه کم دیگه صبر کن…<br/>دقیقاً ساعت دوازده‌ی شب باز می‌شه</p>
+    <div class="ml-count">
+      <div class="ml-cell"><span class="ml-num" id="mlH">00</span><span class="ml-lab">ساعت</span></div>
+      <div class="ml-cell"><span class="ml-num" id="mlM">00</span><span class="ml-lab">دقیقه</span></div>
+      <div class="ml-cell"><span class="ml-num" id="mlS">00</span><span class="ml-lab">ثانیه</span></div>
+    </div>
+  </div>
+
   <div class="grain" aria-hidden="true"></div>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="celebration-canvas" aria-hidden="true"></canvas>
@@ -3635,6 +3662,35 @@
       backTopBtn.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var unlockAt = Date.parse('2026-12-19T00:00:00+03:30');
+      var lock = document.getElementById('midnightLock');
+      if (!lock) return;
+      if (new URLSearchParams(location.search).has('open')) return;
+      if (Date.now() >= unlockAt) return;
+      lock.classList.add('on');
+      document.documentElement.style.overflow = 'hidden';
+      var H = document.getElementById('mlH'), M = document.getElementById('mlM'), S = document.getElementById('mlS');
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function tick() {
+        var diff = unlockAt - Date.now();
+        if (diff <= 0) {
+          lock.classList.add('off');
+          document.documentElement.style.overflow = '';
+          setTimeout(function () { lock.remove(); }, 1600);
+          return;
+        }
+        var sec = Math.floor(diff / 1000);
+        H.textContent = pad(Math.floor(sec / 3600));
+        M.textContent = pad(Math.floor((sec % 3600) / 60));
+        S.textContent = pad(sec % 60);
+        setTimeout(tick, 250);
+      }
+      tick();
     })();
   </script>
 </body>
