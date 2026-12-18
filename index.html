@@ -1809,6 +1809,17 @@
     #midnightLock .ml-lab { font-size: 12px; color: rgba(239,236,230,.5); }
     #midnightLock .ml-star { color: #f3d7ab; animation: mlPulse 2.6s ease-in-out infinite; }
     @keyframes mlPulse { 0%,100% { opacity: .45; transform: scale(1);} 50% { opacity: 1; transform: scale(1.12);} }
+
+    /* ===== Date boxes gate (added 2026-12-18) ===== */
+    .date-boxes{display:flex;align-items:flex-start;justify-content:center;gap:10px;direction:rtl}
+    .date-cell{display:flex;flex-direction:column;align-items:center;gap:8px}
+    .date-box{width:76px;height:64px;text-align:center;font-size:22px;color:#efece6;background:rgba(239,236,230,.05);border:1px solid rgba(239,236,230,.22);border-radius:18px;outline:none;transition:border-color .25s,background .25s;font-family:var(--font-fa)}
+    .date-box.year{width:104px}
+    .date-box:focus{border-color:rgba(243,215,171,.75);background:rgba(239,236,230,.09)}
+    .date-box::placeholder{color:rgba(239,236,230,.32);letter-spacing:2px}
+    .date-lab{font-size:13px;color:rgba(239,236,230,.55)}
+    .date-slash{font-size:22px;color:rgba(239,236,230,.4);padding-top:18px}
+    @media (max-width:420px){.date-box{width:64px;height:58px}.date-box.year{width:92px}}
   </style>
 </head>
 <body class="locked">
@@ -1877,15 +1888,13 @@
 
       <form class="gate-form" id="gateForm" autocomplete="off">
         <div class="gate-input-wrap" id="inputWrap">
-          <input
-            type="text"
-            id="dateInput"
-            class="gate-input"
-            inputmode="numeric"
-            placeholder="مثلاً ۲۸۰۹ یا ۱۳۸۸۰۹۲۸"
-            aria-label="تاریخ تولد"
-            autofocus
-          />
+          <div class="date-boxes">
+            <div class="date-cell"><input type="text" id="dayBox" class="date-box" inputmode="numeric" maxlength="2" placeholder="--" aria-label="روز" autofocus /><span class="date-lab">روز</span></div>
+            <span class="date-slash" aria-hidden="true">/</span>
+            <div class="date-cell"><input type="text" id="monthBox" class="date-box" inputmode="numeric" maxlength="2" placeholder="--" aria-label="ماه" /><span class="date-lab">ماه</span></div>
+            <span class="date-slash" aria-hidden="true">/</span>
+            <div class="date-cell"><input type="text" id="yearBox" class="date-box year" inputmode="numeric" maxlength="4" placeholder="----" aria-label="سال" /><span class="date-lab">سال</span></div>
+          </div>
         </div>
 
         <button type="submit" class="gate-submit" id="gateSubmit">
@@ -2467,7 +2476,7 @@
       /* ==================== ENTRY GATE LOGIC ==================== */
       const gate = document.getElementById('gate');
       const gateForm = document.getElementById('gateForm');
-      const dateInput = document.getElementById('dateInput');
+      const dateBoxes = ['dayBox','monthBox','yearBox'].map((id) => document.getElementById(id));
       const inputWrap = document.getElementById('inputWrap');
       const gateHint = document.getElementById('gateHint');
       const experience = document.getElementById('experience');
@@ -2512,7 +2521,7 @@
         gateHint.textContent = 'خوش اومدی، پرنیا';
         haptic(25);
         startAudio();
-        dateInput.blur();
+        dateBoxes.forEach((b) => b.blur());
 
         window.setTimeout(() => {
           gate.classList.add('unlocked');
@@ -2529,28 +2538,47 @@
         void inputWrap.offsetWidth;
         inputWrap.classList.add('shake');
         gateHint.classList.add('error');
-        gateHint.textContent = 'تاریخ تولد رو امتحان کن (مثلاً ۲۸۰۹ یا ۱۳۸۸۰۹۲۸)';
+        gateHint.textContent = 'یه بار دیگه تاریخ تولدت رو امتحان کن';
       }
 
-      dateInput.addEventListener('input', () => {
-        const norm = normalizeDigits(dateInput.value);
-        if (gateHint.classList.contains('error')) {
-          gateHint.classList.remove('error');
-          gateHint.textContent = '';
-        }
-        if (validCodes.has(norm)) {
-          unlockExperience();
-        }
+      function validTriple() {
+        const [d, m, y] = dateBoxes.map((b) => normalizeDigits(b.value));
+        const combos = [['28','9','1388'],['28','09','1388'],['28','9','88'],['28','09','88'],['19','12','2009'],['19','12','09'],['19','12','9']];
+        return combos.some((c) => c[0] === d && c[1] === m && c[2] === y);
+      }
+      function checkBoxes(auto) {
+        if (gateHint.classList.contains('error')) { gateHint.classList.remove('error'); gateHint.textContent = ''; }
+        if (validTriple()) unlockExperience();
+        else if (!auto && dateBoxes.every((b) => normalizeDigits(b.value))) showGateError();
+      }
+      dateBoxes.forEach((box, i) => {
+        box.addEventListener('input', () => {
+          const digits = normalizeDigits(box.value);
+          if (digits.length > box.maxLength) {
+            // pasted a full date into one box: split it across the boxes
+            let d = '', m = '', y = '';
+            if (digits.startsWith('1388') || digits.startsWith('2009')) { y = digits.slice(0,4); m = digits.slice(4,6); d = digits.slice(6,8); }
+            else if (digits.length >= 8) { d = digits.slice(0,2); m = digits.slice(2,4); y = digits.slice(4,8); }
+            else if (digits.length === 6) { d = digits.slice(0,2); m = digits.slice(2,4); y = digits.slice(4,6); }
+            if (d) { dateBoxes[0].value = d; dateBoxes[1].value = m; dateBoxes[2].value = y; checkBoxes(true); return; }
+          }
+          box.value = digits;
+          if (digits.length >= box.maxLength && i < 2) dateBoxes[i + 1].focus();
+          checkBoxes(true);
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && i > 0) dateBoxes[i - 1].focus();
+        });
+        box.addEventListener('paste', (e) => {
+          const text = (e.clipboardData || window.clipboardData).getData('text');
+          const digits = normalizeDigits(text);
+          if (digits.length >= 6) { e.preventDefault(); box.value = digits; box.dispatchEvent(new Event('input')); }
+        });
       });
 
       gateForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const norm = normalizeDigits(dateInput.value);
-        if (validCodes.has(norm)) {
-          unlockExperience();
-        } else {
-          showGateError();
-        }
+        checkBoxes(false);
       });
 
       /* ==================== SCROLL REVEAL, PARALLAX & SCROLLYTELLING ==================== */
