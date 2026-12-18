@@ -2592,6 +2592,14 @@
             else if (digits.length === 6) { d = digits.slice(0,2); m = digits.slice(2,4); y = digits.slice(4,6); }
             if (d) { dateBoxes[0].value = d; dateBoxes[1].value = m; dateBoxes[2].value = y; checkBoxes(true); return; }
           }
+          // smart overflow: 28/9/1388 typed without leading zero still works
+          if (i < 2 && digits.length === 2 && parseInt(digits, 10) > (i === 0 ? 31 : 12)) {
+            box.value = digits[0];
+            dateBoxes[i + 1].value = digits[1];
+            dateBoxes[i + 1].focus();
+            checkBoxes(true);
+            return;
+          }
           box.value = digits;
           if (digits.length >= box.maxLength && i < 2) dateBoxes[i + 1].focus();
           checkBoxes(true);
