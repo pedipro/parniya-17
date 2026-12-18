@@ -1812,7 +1812,7 @@
   </style>
 </head>
 <body class="locked">
-  <div id="midnightLock" aria-label="شمارش معکوس تا تولد">
+  <div id="midnightLock" class="on" aria-label="شمارش معکوس تا تولد">
     <div class="ml-meta">28 AZAR · DEC 19 · XVII</div>
     <svg class="ml-star" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"/></svg>
     <div class="ml-name">Parniya</div>
@@ -1824,6 +1824,13 @@
     </div>
   </div>
 
+  <script>
+    (function(){var u=Date.parse('2026-12-19T00:00:00+03:30');
+      if(new URLSearchParams(location.search).has('open')||Date.now()>=u){
+        var l=document.getElementById('midnightLock'); if(l) l.remove();
+      } else { document.documentElement.style.overflow='hidden'; }
+    })();
+  </script>
   <div class="grain" aria-hidden="true"></div>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="celebration-canvas" aria-hidden="true"></canvas>
