@@ -2176,7 +2176,7 @@
         <div class="finale-vignette" aria-hidden="true"></div>
 
         <div class="finale-controls">
-          <button type="button" class="finale-pill" id="finaleReplayBtn" style="display:none;">↺ تماشای دوباره</button>
+          <button type="button" class="finale-pill" id="finaleReplayBtn">▶ پخش ویدیو</button>
           <button type="button" class="finale-pill" id="finaleLoadBtn">+ تست ویدیوی MP4</button>
           <input type="file" id="finaleFileInput" accept="video/*" style="display:none;" />
         </div>
@@ -3095,11 +3095,16 @@
 
       finaleVideo.addEventListener('ended', () => {
         finaleFrame.classList.add('show-caption');
+        finaleReplayBtn.textContent = '↺ تماشای دوباره';
         finaleReplayBtn.style.display = 'inline-flex';
       });
 
       finaleReplayBtn.addEventListener('click', () => {
         playFinaleSequence();
+      });
+      finaleFrame.addEventListener('click', (e) => {
+        if (e.target === finaleReplayBtn) return;
+        if (finaleVideo.paused) playFinaleSequence();
       });
 
       finaleLoadBtn.addEventListener('click', () => finaleFileInput.click());
@@ -3123,7 +3128,7 @@
               }
             });
           },
-          { threshold: 0.42 }
+          { threshold: 0.15 }
         );
         finaleObserver.observe(finaleSection);
       }
