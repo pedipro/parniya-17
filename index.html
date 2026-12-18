@@ -6,7 +6,7 @@
   <title>Parniya · 17</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Noto+Naskh+Arabic:wght@500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400&family=Vazirmatn:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Noto+Naskh+Arabic:wght@500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400&family=Vazirmatn:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #05070c;
@@ -17,8 +17,8 @@
       --line: rgba(239, 236, 230, 0.11);
       --line-strong: rgba(239, 236, 230, 0.25);
       --accent: #cfd8e8;
-      --font-fa: 'IBM Plex Sans Arabic', 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-fa-display: 'Noto Naskh Arabic', 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+      --font-fa: 'Vazirmatn', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-fa-display: 'Vazirmatn', 'Noto Naskh Arabic', 'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -1820,6 +1820,10 @@
     .date-lab{font-size:13px;color:rgba(239,236,230,.55)}
     .date-slash{font-size:22px;color:rgba(239,236,230,.4);padding-top:18px}
     @media (max-width:420px){.date-box{width:64px;height:58px}.date-box.year{width:92px}}
+
+    /* Vazirmatn bold display (Tube Ai font, added 2026-12-18) */
+    .story-line,.portrait-heading,.wish-prompt,.finale-msg,.note-body p:first-child{font-weight:800 !important}
+    .gate-subtitle{font-family:var(--font-fa);font-weight:500}
   </style>
 </head>
 <body class="locked">
